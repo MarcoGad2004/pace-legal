@@ -2,21 +2,1122 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Pace: Daily Budget &amp; Spend</title>
-<meta name="description" content="One calm number to spend each day.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pace: the private daily budget</title>
+<meta name="description" content="One calm number to spend today. No bank login, no account, no data collected. Free on iPhone, Apple Watch and Mac, with optional Pace Pro.">
+<meta property="og:title" content="Pace: the budget that doesn't know your bank">
+<meta property="og:description" content="One calm number to spend today. No bank login, no account, no data collected.">
+<meta property="og:image" content="https://marcogad2004.github.io/pace-legal/img/today.jpg">
+<meta name="theme-color" content="#FAF7F2" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#141210" media="(prefers-color-scheme: dark)">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400&family=Inter:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..500;1,9..144,300..500&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* Layout: one pinned stage. The hero ring grows a phone around itself and that one device carries the whole tour
+   (bank form, setup, Today, logging, Pro screens), turns into a Watch and a Mac, then flies off. Pace's palette and type. */
+:root {
+  --paper: #FAF7F2;
+  --card: #FFFFFF;
+  --ink: #1C1917;
+  --ink-2: #57534E;
+  --muted: #78716C;
+  --soft: #A8A29E;
+  --line: #E7E5E4;
+  --track: #E7E1D6;
+  --clay: #C2553A;
+  --sage: #5B9A68;
+  --sage-soft: #E3EEE4;
+  --note: #FFF4D6;
+  --note-ink: #6B4E00;
+  --shadow: rgba(28,25,23,.28);
+  --display: "Fraunces", Georgia, "Times New Roman", serif;
+  --body: "Inter", -apple-system, system-ui, sans-serif;
+  --wide: 1160px;
+  --ease: cubic-bezier(.2,.8,.2,1);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #141210; --card: #1F1C1A; --ink: #F3EFE8; --ink-2: #D3CEC8; --muted: #A39D97; --soft: #8A847F;
+    --line: #35312E; --track: #2E2A27; --clay: #E07A5F; --sage: #7DB88A; --sage-soft: #1F2B22;
+    --note: #3A2F12; --note-ink: #F5DFA0; --shadow: rgba(0,0,0,.6);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #141210; --card: #1F1C1A; --ink: #F3EFE8; --ink-2: #D3CEC8; --muted: #A39D97; --soft: #8A847F;
+  --line: #35312E; --track: #2E2A27; --clay: #E07A5F; --sage: #7DB88A; --sage-soft: #1F2B22;
+  --note: #3A2F12; --note-ink: #F5DFA0; --shadow: rgba(0,0,0,.6);
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body { background: var(--paper); color: var(--ink); font: 400 16px/1.6 var(--body); -webkit-font-smoothing: antialiased; overflow-x: clip; }
+.wrap { max-width: var(--wide); margin: 0 auto; padding-left: max(20px, env(safe-area-inset-left, 0px)); padding-right: max(20px, env(safe-area-inset-right, 0px)); }
+h1, h2, h3 { font-family: var(--display); font-weight: 400; margin: 0; text-wrap: balance; }
+p { margin: 0; }
+a { color: inherit; text-underline-offset: 3px; }
+a:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px solid var(--clay); outline-offset: 3px; border-radius: 6px; }
+.eyebrow { font-size: 12px; letter-spacing: .2em; text-transform: uppercase; color: var(--muted); font-weight: 500; }
+.pill { display: inline-block; font: 600 11px/1 var(--body); letter-spacing: .14em; text-transform: uppercase; color: #fff; background: var(--clay); padding: 6px 10px; border-radius: 99px; }
+.pill.free { background: var(--sage); }
+
+
+/* Nav: the ring fills as you read */
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 29; background: var(--paper); }
+.nav { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 30; background: color-mix(in srgb, var(--paper) 82%, transparent); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
+.nav .wrap { display: flex; align-items: center; gap: 28px; padding-block: 14px; }
+.brand { display: flex; align-items: center; gap: 10px; text-decoration: none; font: 400 22px/1.2 var(--display); }
+.nav-links { display: flex; gap: 4px; font-size: 14px; margin-left: auto; }
+.nav-links a { text-decoration: none; color: var(--muted); padding: 6px 12px; border-radius: 99px; transition: color .3s, background .3s; }
+.nav-links a:hover { color: var(--ink); }
+.nav-links a.on { color: var(--ink); background: var(--card); box-shadow: 0 0 0 1px var(--line); }
+@media (max-width: 560px) { .nav-links a:not(.on) { display: none; } }
+
+/* ============ The tour ============ */
+.tour { position: relative; }
+.stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
+
+/* Text panels */
+.panels { position: absolute; inset: 0; pointer-events: none; }
+.panel { position: absolute; left: max(20px, calc((100vw - var(--wide)) / 2 + 20px)); width: min(44vw, 500px); top: 50%; translate: 0 -50%; opacity: 0; will-change: opacity, transform; }
+.panel.live { pointer-events: auto; }
+@media (min-width: 821px) { .panel.narrow { width: min(34vw, 400px); } }
+.panel h2 { margin-top: 14px; font-size: clamp(36px, 4.4vw, 58px); line-height: 1.06; letter-spacing: -.015em; padding-bottom: .06em; }
+.panel .body { margin-top: 16px; color: var(--ink-2); font-size: 17px; max-width: 42ch; }
+.panel .row { display: flex; gap: 10px; align-items: center; }
+.plist { margin: 22px 0 0; padding: 0; list-style: none; border-top: 1px solid var(--line); }
+.plist li { padding: 11px 0; border-bottom: 1px solid var(--line); display: grid; grid-template-columns: 28px 1fr; gap: 12px; align-items: baseline; color: var(--soft); transition: color .4s; }
+.plist li b { font-weight: 500; }
+.plist li .n { font: 400 15px var(--display); }
+.plist li.on { color: var(--ink); }
+.plist li.on .n { color: var(--clay); }
+.plist.plain li { grid-template-columns: 1fr; color: var(--ink); }
+.plist.plain li span { display: block; color: var(--muted); font-size: 14px; }
+.ask-never { margin-top: 24px; display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.ask-never h3 { font: 500 11px var(--body); letter-spacing: .18em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
+.ask-never ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; font: 400 19px/1.35 var(--display); }
+.ask-never .never li { text-decoration: line-through; text-decoration-color: var(--clay); text-decoration-thickness: 2px; color: var(--muted); }
+.dnc { margin-top: 22px; display: inline-flex; gap: 10px; align-items: center; font-size: 14px; color: var(--ink-2); }
+.dnc svg { color: var(--sage); }
+
+/* Hero panel */
+.panel.hero h1 { margin-top: 18px; font-size: clamp(44px, 6.2vw, 86px); line-height: 1.02; letter-spacing: -.02em; padding-bottom: .08em; }
+.panel.hero h1 .w { display: inline-block; animation: rise 1s var(--ease) both; animation-delay: calc(var(--i) * 70ms + 150ms); }
+.panel.hero h1 em { font-style: italic; color: var(--clay); padding-right: .06em; }
+.panel.hero .body { animation: rise 1s var(--ease) .75s both; font-size: 19px; }
+.panel.hero .free-line { margin-top: 22px; font-size: 14px; color: var(--muted); animation: rise 1s var(--ease) .9s both; }
+@keyframes rise { from { opacity: 0; transform: translateY(.4em); filter: blur(6px); } }
+.scroll-cue { position: absolute; left: 50%; bottom: 20px; translate: -50% 0; font-size: 11px; color: var(--soft); letter-spacing: .2em; text-transform: uppercase; display: grid; justify-items: center; gap: 8px; }
+.scroll-cue i { width: 1px; height: 34px; background: linear-gradient(var(--soft), transparent); animation: cue 2s ease-in-out infinite; transform-origin: top; }
+@keyframes cue { 0%,100% { transform: scaleY(.3); } 50% { transform: scaleY(1); } }
+
+/* The device */
+.device { position: absolute; left: 0; top: 0; width: 380px; height: 380px; border-radius: 190px; overflow: hidden; transform-origin: 50% 50%; will-change: transform, width, height;
+  background: color-mix(in srgb, #0b0a09 calc(var(--blk, 0) * 100%), color-mix(in srgb, var(--card) calc(var(--m, 0) * 100%), transparent));
+  box-shadow: 0 0 0 calc(var(--m, 0) * 1px) var(--line), 0 50px 90px -45px color-mix(in srgb, var(--shadow) calc(var(--m, 0) * 100%), transparent); }
+.L { position: absolute; left: 0; top: 0; width: 300px; height: 620px; }
+.full { position: absolute; inset: 0; z-index: 5; }
+.full img { width: 100%; height: 100%; object-fit: cover; object-position: top; display: block; }
+
+/* Ring layer: 380px design box, scaled down into the phone */
+.ringL { position: absolute; left: 0; top: 0; width: 380px; height: 380px; transform-origin: 0 0; z-index: 2; }
+.ringL svg { width: 100%; height: 100%; transform: rotate(-90deg); overflow: visible; }
+.ring-track { stroke: var(--track); }
+.ring-fill { stroke: var(--ink); stroke-linecap: round; transition: stroke-dashoffset 1.2s var(--ease); }
+.ring-read { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; gap: 4px; }
+.ring-read .eyebrow { font-size: 12px; }
+.ring-read .num { font: 300 100px/1.05 var(--display); font-variant-numeric: tabular-nums; letter-spacing: -.03em; }
+.ring-read .of { font-size: 15px; color: var(--muted); }
+
+/* Today screen (phone, 300 x 620) */
+.today { z-index: 1; }
+.sb { position: absolute; top: 16px; left: 26px; right: 26px; display: flex; justify-content: space-between; font-size: 12px; font-weight: 600; }
+.thead { position: absolute; top: 44px; left: 22px; right: 22px; display: flex; justify-content: space-between; align-items: center; }
+.thead .eyebrow { font-size: 9px; display: block; }
+.thead b { font-weight: 400; font-size: 12px; color: var(--ink-2); }
+.avatar { width: 28px; height: 28px; border-radius: 50%; background: var(--ink); color: var(--paper); display: grid; place-items: center; font: 400 13px var(--display); }
+.flex { position: absolute; top: 284px; left: 0; right: 0; text-align: center; font-size: 11.5px; color: var(--ink-2); }
+.tchip { position: absolute; top: 306px; left: 50%; translate: -50% 0; font-size: 10.5px; padding: 3px 10px; border-radius: 99px; border: 1px solid var(--line); white-space: nowrap; color: var(--ink-2); }
+.entries { position: absolute; top: 340px; left: 16px; right: 16px; display: flex; flex-direction: column; }
+.entries .lbl { font-size: 9px; letter-spacing: .2em; text-transform: uppercase; color: var(--muted); padding-left: 4px; display: flex; justify-content: space-between; }
+.entry { display: grid; grid-template-columns: 28px 1fr auto; gap: 10px; align-items: center; padding: 0 10px; max-height: 0; margin-top: 0; overflow: hidden; border-radius: 13px; background: var(--paper); font-size: 12.5px; opacity: 0; transform: translateY(-8px) scale(.96); transition: opacity .45s, transform .55s var(--ease), max-height .5s var(--ease), padding .5s var(--ease), margin .5s var(--ease); }
+.entry.show { opacity: 1; transform: none; max-height: 60px; padding-block: 8px; margin-top: 7px; }
+.entry .e { width: 28px; height: 28px; border-radius: 8px; display: grid; place-items: center; background: var(--card); font-size: 13px; }
+.entry b { font-weight: 500; display: block; line-height: 1.3; }
+.entry small { color: var(--muted); font-size: 10.5px; line-height: 1.3; }
+.entry .amt { font-variant-numeric: tabular-nums; font-weight: 500; }
+.tabbar { position: absolute; left: 14px; right: 14px; bottom: 14px; height: 52px; border-radius: 26px; background: var(--paper); border: 1px solid var(--line); display: grid; grid-template-columns: repeat(4, 1fr); align-items: center; font-size: 9.5px; color: var(--muted); text-align: center; }
+.tabbar span:first-child { color: var(--ink); font-weight: 600; }
+.plus { position: absolute; left: 50%; bottom: 52px; translate: -50% 0; width: 42px; height: 42px; border-radius: 50%; background: var(--ink); color: var(--paper); display: grid; place-items: center; font-size: 22px; line-height: 1; }
+.toast { position: absolute; left: 50%; top: 40px; translate: -50% 0; white-space: nowrap; font-size: 11px; font-weight: 500; padding: 7px 13px; border-radius: 99px; background: var(--ink); color: var(--paper); opacity: 0; transform: translateY(-12px) scale(.9); transition: opacity .35s, transform .45s var(--ease); z-index: 9; }
+.toast.show { opacity: 1; transform: none; }
+
+/* Sheet: bank form, then Pace setup */
+.scrim { position: absolute; inset: 0; background: #000; opacity: 0; z-index: 3; }
+.sheet { position: absolute; left: 0; right: 0; top: 620px; height: 620px; background: var(--card); border-radius: 30px 30px 0 0; box-shadow: 0 -20px 40px -20px var(--shadow); z-index: 4; overflow: hidden; }
+.bankf { position: absolute; inset: 0; padding: 24px 22px; }
+.bankf .lock { width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; background: var(--paper); border: 1px solid var(--line); }
+.bankf h3 { margin-top: 12px; font: 600 17px/1.3 var(--body); }
+.bankf .tiny { margin-top: 3px; font-size: 12px; color: var(--muted); }
+.field { position: relative; margin-top: 10px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 11px; background: var(--paper); font-size: 12.5px; color: var(--muted); display: flex; justify-content: space-between; transition: opacity .5s, transform .5s var(--ease); }
+.field b { font-weight: 500; color: var(--soft); letter-spacing: .12em; }
+.field::after { content: ""; position: absolute; left: 8px; right: 8px; top: 50%; height: 2px; background: var(--clay); border-radius: 2px; transform: scaleX(0); transform-origin: left; transition: transform .5s var(--ease); }
+.field.x { opacity: .5; transform: translateX(4px); }
+.field.x::after { transform: scaleX(1); }
+.bankf .btn { margin-top: 14px; padding: 11px; border-radius: 11px; text-align: center; background: var(--ink); color: var(--paper); font-weight: 500; font-size: 13.5px; }
+.stamp { position: absolute; left: 50%; top: 172px; translate: -50% 0; rotate: -7deg; font: italic 400 24px/1.2 var(--display); color: var(--clay); border: 2px solid var(--clay); border-radius: 12px; padding: 4px 14px; background: var(--card); white-space: nowrap; opacity: 0; scale: 1.5; transition: opacity .35s, scale .5s var(--ease); }
+.stamp.on { opacity: 1; scale: 1; }
+
+.setup { position: absolute; inset: 0; padding: 40px 24px 24px; opacity: 0; }
+.dots { display: flex; gap: 6px; }
+.dots i { height: 4px; flex: 1; border-radius: 4px; background: var(--line); transition: background .4s; }
+.dots i.on { background: var(--ink); }
+.steps { position: absolute; left: 24px; right: 24px; top: 70px; bottom: 90px; }
+.step { position: absolute; inset: 0; opacity: 0; transform: translateX(40px); transition: opacity .45s, transform .6s var(--ease); }
+.step.on { opacity: 1; transform: none; }
+.step.past { opacity: 0; transform: translateX(-40px); }
+.step .eyebrow { font-size: 10px; }
+.step h4 { margin: 10px 0 0; font: 400 26px/1.15 var(--display); }
+.step .big { margin-top: 26px; font: 300 52px/1 var(--display); font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
+.step .sub { margin-top: 12px; font-size: 12.5px; color: var(--muted); line-height: 1.5; }
+.seg { margin-top: 14px; display: flex; gap: 6px; flex-wrap: wrap; }
+.seg span { font-size: 11.5px; padding: 6px 11px; border-radius: 99px; border: 1px solid var(--line); color: var(--ink-2); }
+.seg span.on { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.bills { margin-top: 18px; display: grid; gap: 7px; }
+.bills div { display: flex; justify-content: space-between; padding: 9px 12px; border-radius: 11px; background: var(--paper); font-size: 13px; }
+.bills b { font-weight: 500; font-variant-numeric: tabular-nums; }
+.levels { margin-top: 20px; display: grid; gap: 8px; }
+.levels div { display: flex; justify-content: space-between; align-items: center; padding: 12px 14px; border-radius: 13px; border: 1px solid var(--line); font-size: 13.5px; }
+.levels div.on { border-color: var(--ink); box-shadow: 0 0 0 1px var(--ink); }
+.levels small { color: var(--muted); font-size: 11.5px; }
+.reveal { text-align: center; padding-top: 30px; }
+.reveal .big { font-size: 96px; margin-top: 18px; }
+.reveal .per { font: italic 300 22px var(--display); color: var(--muted); }
+.cont { position: absolute; left: 24px; right: 24px; bottom: 30px; padding: 13px; border-radius: 14px; background: var(--ink); color: var(--paper); text-align: center; font-weight: 500; font-size: 14px; }
+
+/* Pro feature screens (phone, 300 x 620), each driven by its chapter's progress */
+.scr { position: absolute; left: 0; top: 0; width: 300px; height: 620px; background: var(--paper); z-index: 5; opacity: 0; padding: 48px 18px 18px; font-size: 12px; overflow: hidden; color: var(--ink); }
+.scr .sb { top: 16px; }
+.scr .eyebrow { font-size: 9px; letter-spacing: .18em; }
+.scr .ttl { font: 400 27px/1.1 var(--display); margin: 4px 0 12px; }
+.scr .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 12px 14px; }
+.scr .mut { color: var(--muted); }
+.scr .tab { font-variant-numeric: tabular-nums; }
+.scr img.pan { width: 100%; display: block; transition: transform .2s linear; }
+.scr.imgscr { padding: 0; }
+
+/* Year ahead */
+.ya-row { display: grid; grid-template-columns: 78px 1fr 40px; gap: 8px; align-items: center; height: 31px; border-bottom: 1px solid var(--line); }
+.ya-row:last-child { border-bottom: 0; }
+.ya-row .m { font-weight: 500; }
+.ya-row .why { font-size: 9.5px; color: var(--muted); display: block; line-height: 1.1; }
+.ya-bar { height: 6px; border-radius: 4px; background: var(--track); position: relative; overflow: hidden; }
+.ya-bar i { position: absolute; inset: 0 auto 0 0; border-radius: 4px; background: var(--ink); width: var(--w0); transition: width .7s var(--ease), background .5s; }
+.ya-row .v { text-align: right; font-weight: 500; font-variant-numeric: tabular-nums; position: relative; }
+.ya-row .v b { font-weight: 500; transition: opacity .4s; }
+.ya-row .v b + b { position: absolute; right: 0; opacity: 0; color: var(--sage); }
+.on .ya-row.chg .ya-bar i { width: var(--w1); background: var(--sage); }
+.on .ya-row.chg .v b:first-child { opacity: 0; }
+.on .ya-row.chg .v b + b { opacity: 1; }
+.whatif { margin-top: 10px; display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; border-radius: 14px; border: 1px dashed var(--soft); transition: background .5s, border-color .5s, color .5s; }
+.on .whatif { background: var(--ink); color: var(--paper); border: 1px solid var(--ink); }
+.whatif .sw { width: 30px; height: 18px; border-radius: 9px; background: var(--line); position: relative; transition: background .4s; }
+.whatif .sw::after { content: ""; position: absolute; left: 2px; top: 2px; width: 14px; height: 14px; border-radius: 50%; background: #fff; transition: transform .4s var(--ease); }
+.on .whatif .sw { background: var(--sage); }
+.on .whatif .sw::after { transform: translateX(12px); }
+
+/* Debt */
+.goals { display: grid; gap: 14px; }
+.goal { display: grid; grid-template-columns: 1fr auto; gap: 7px 8px; }
+.goal b, .gbuy b, .opt b { font-weight: 500; display: block; }
+.goal small, .gbuy small, .opt small { display: block; color: var(--muted); font-size: 10px; line-height: 1.35; }
+.goal .amt { text-align: right; font-weight: 500; font-variant-numeric: tabular-nums; }
+.goal i { grid-column: 1 / -1; height: 5px; border-radius: 9px; background: linear-gradient(var(--ink), var(--ink)) left / var(--p) 100% no-repeat var(--line); transition: background-size .8s var(--ease); }
+.gbuy, .gask { margin-top: 10px; opacity: 0; transform: translateY(12px); transition: opacity .5s, transform .6s var(--ease); }
+.bought .gbuy, .ask .gask { opacity: 1; transform: none; }
+.gbuy .homeline:first-child { margin-top: 0; }
+.gask .q { font: 400 19px/1.2 var(--display); margin: 16px 0 10px; }
+.opt { display: grid; grid-template-columns: 16px 1fr; gap: 10px; align-items: start; }
+.opt + .opt { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); }
+.opt > i { width: 16px; height: 16px; border-radius: 50%; border: 1.5px solid var(--soft); transition: border .3s; }
+.yes .opt.yes > i { border: 5px solid var(--ink); }
+.dfree { text-align: center; padding: 16px 12px; }
+.dfree .date { font: 300 40px/1.1 var(--display); margin-top: 4px; position: relative; height: 46px; }
+.dfree .date span { position: absolute; inset: 0; transition: opacity .4s, transform .5s var(--ease); }
+.dfree .date span:not(.cur) { opacity: 0; transform: translateY(10px); }
+.segc { margin-top: 12px; display: grid; grid-template-columns: 1fr 1fr; padding: 3px; border-radius: 99px; background: var(--line); position: relative; font-size: 11px; text-align: center; }
+.segc i { position: absolute; top: 3px; bottom: 3px; left: 3px; width: calc(50% - 3px); border-radius: 99px; background: var(--card); box-shadow: 0 1px 3px rgba(0,0,0,.12); transition: transform .5s var(--ease); }
+.segc span { position: relative; padding: 5px 0; }
+.av .segc i { transform: translateX(100%); }
+.extra { margin-top: 12px; display: flex; justify-content: space-between; font-size: 11px; }
+.slider { margin-top: 6px; height: 4px; border-radius: 4px; background: var(--line); position: relative; }
+.slider b { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 4px; background: var(--ink); width: var(--sx, 33%); transition: width .6s var(--ease); }
+.slider i { position: absolute; top: 50%; left: var(--sx, 33%); width: 16px; height: 16px; margin: -8px 0 0 -8px; border-radius: 50%; background: #fff; box-shadow: 0 1px 4px rgba(0,0,0,.3); transition: left .6s var(--ease); }
+.dlist { position: relative; height: 170px; margin-top: 12px; }
+.drow { position: absolute; left: 0; right: 0; height: 50px; display: grid; grid-template-columns: 22px 1fr auto; gap: 8px; align-items: center; padding: 0 12px; border-radius: 14px; background: var(--card); border: 1px solid var(--line); transition: top .7s var(--ease); }
+.drow .o { font: 400 14px var(--display); color: var(--muted); }
+.drow b { font-weight: 500; display: block; }
+.drow small { color: var(--muted); font-size: 10px; }
+.drow .nx { display: none; font-size: 9px; font-weight: 600; color: var(--clay); letter-spacing: .08em; text-transform: uppercase; }
+.drow.first .nx { display: inline; margin-left: 6px; }
+.drow .amt { font-weight: 500; font-variant-numeric: tabular-nums; }
+
+/* Rings used in feature screens */
+.mring { position: relative; width: 150px; height: 150px; margin: 6px auto 0; }
+.mring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+.mring .rf { stroke: var(--ink); stroke-linecap: round; transition: stroke-dashoffset .8s var(--ease); }
+.mring .rd { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; }
+.mring .rd b { font: 300 40px/1.05 var(--display); font-variant-numeric: tabular-nums; }
+.mring .rd span { font-size: 10px; color: var(--muted); }
+.homeline { margin-top: 12px; display: flex; justify-content: space-between; align-items: center; font-size: 11.5px; }
+.homeline b { font-weight: 500; }
+.mini-entries { margin-top: 10px; display: flex; flex-direction: column; }
+.mini-entries .row2 { display: grid; grid-template-columns: 1fr auto; gap: 8px; padding: 0 12px; border-radius: 12px; background: var(--card); border: 1px solid var(--line); max-height: 0; opacity: 0; overflow: hidden; margin-top: 0; transition: max-height .5s var(--ease), opacity .4s, padding .5s var(--ease), margin .5s var(--ease); }
+.mini-entries .row2.show { max-height: 50px; opacity: 1; padding-block: 8px; margin-top: 6px; }
+.row2 b { font-weight: 500; display: block; }
+.row2 small { color: var(--muted); font-size: 10px; }
+.row2 .amt { text-align: right; font-weight: 500; font-variant-numeric: tabular-nums; }
+
+/* Payday */
+.strip { margin-top: 12px; position: relative; display: grid; grid-template-columns: repeat(14, 1fr); gap: 3px; }
+.strip i { height: 26px; border-radius: 6px; background: var(--track); transition: background .3s; }
+.strip i.past { background: color-mix(in srgb, var(--ink) 22%, var(--track)); }
+.strip i.pd { background: var(--sage); }
+.strip-l { display: flex; justify-content: space-between; margin-top: 5px; font-size: 9.5px; color: var(--muted); }
+.now { position: absolute; top: -6px; width: 2px; height: 38px; background: var(--clay); border-radius: 2px; left: var(--nx, 20%); transition: left .3s linear; }
+.pchecks { margin-top: 12px; display: grid; gap: 6px; }
+.pchecks > div { display: grid; grid-template-columns: 1fr auto; padding: 9px 12px; border-radius: 12px; background: var(--card); border: 1px solid var(--line); transition: border-color .5s, background .5s; }
+.pchecks small { display: block; color: var(--muted); font-size: 10px; transition: color .5s; }
+.pchecks .tight.flag { border-color: var(--clay); }
+.pchecks .tight.flag small { color: var(--clay); font-weight: 500; }
+
+/* Spend first */
+.bar3 { margin-top: 18px; display: flex; height: 40px; border-radius: 12px; overflow: hidden; gap: 2px; }
+.bar3 div { display: grid; place-items: center; font-size: 10px; color: #fff; transition: flex-grow .8s var(--ease); min-width: 0; }
+.bar3 .b1 { flex: 1895 1 0; background: #8A847F; }
+.bar3 .b2 { flex: 2265 1 0; background: var(--ink); color: var(--paper); }
+.bar3 .b3 { flex: 1040 1 0; background: var(--sage); }
+.sf .bar3 .b2 { flex-grow: 1500; }
+.sf .bar3 .b3 { flex-grow: 1805; }
+.legend { margin-top: 10px; display: grid; gap: 6px; }
+.legend div { display: flex; justify-content: space-between; align-items: center; padding: 9px 12px; border-radius: 12px; background: var(--card); border: 1px solid var(--line); }
+.legend .tag { width: 78px; text-align: center; white-space: nowrap; font-size: 9px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; padding: 3px 7px; border-radius: 99px; background: var(--line); color: var(--ink-2); position: relative; }
+.legend .tag span { transition: opacity .3s; }
+.legend .tag span + span { position: absolute; inset: 3px 7px; opacity: 0; }
+.sf .legend .flip span:first-child { opacity: 0; }
+.sf .legend .flip span + span { opacity: 1; }
+.bigline { margin-top: 14px; text-align: center; }
+.bigline b { display: block; font: 300 34px/1.1 var(--display); position: relative; height: 40px; }
+.bigline b span { position: absolute; inset: 0; transition: opacity .4s; }
+.bigline b span + span { opacity: 0; }
+.sf .bigline b span:first-child { opacity: 0; }
+.sf .bigline b span + span { opacity: 1; }
+.bigline small { color: var(--muted); font-size: 11px; }
+
+/* Trends */
+.mbars { display: flex; gap: 10px; align-items: end; height: 92px; padding: 0 6px; }
+.mbars div { flex: 1; display: grid; gap: 4px; justify-items: center; font-size: 9.5px; color: var(--muted); }
+.mbars i { width: 100%; border-radius: 6px; background: var(--track); height: var(--h); }
+.mbars .cur i { background: var(--sage); }
+.mbars .cur { color: var(--ink); font-weight: 600; }
+.tcards { margin-top: 12px; display: grid; gap: 7px; }
+.tcard { display: grid; grid-template-columns: 30px 1fr; gap: 10px; align-items: center; padding: 10px 12px; border-radius: 14px; background: var(--card); border: 1px solid var(--line); font-size: 11.5px; line-height: 1.35; opacity: 0; transform: translateY(14px); transition: opacity .45s, transform .55s var(--ease); }
+.tcard.show { opacity: 1; transform: none; }
+.tcard .ti { width: 30px; height: 30px; border-radius: 10px; display: grid; place-items: center; background: var(--paper); font-size: 14px; }
+
+/* Receipt */
+.cam { position: absolute; inset: 0; background: #151311; }
+.rcpt { position: absolute; left: 58px; top: 92px; width: 184px; padding: 16px 14px 20px; background: #FBF8F1; color: #2a2623; font: 500 10px/1.55 ui-monospace, Menlo, monospace; rotate: -3deg; box-shadow: 0 20px 40px rgba(0,0,0,.5); }
+.rcpt .c { text-align: center; }
+.rcpt .r { display: flex; justify-content: space-between; }
+.rcpt hr { border: 0; border-top: 1px dashed #b8b2aa; margin: 6px 0; }
+.scanline { position: absolute; left: 44px; right: 44px; height: 3px; top: calc(86px + var(--sy, 0) * 270px); background: var(--sage); box-shadow: 0 0 18px 4px color-mix(in srgb, var(--sage) 60%, transparent); border-radius: 3px; opacity: var(--so, 1); }
+.corners { position: absolute; left: 40px; right: 40px; top: 80px; height: 290px; border: 2px solid rgba(255,255,255,.55); border-radius: 18px; opacity: var(--so, 1); }
+.rsheet { position: absolute; left: 0; right: 0; bottom: 0; height: 300px; background: var(--paper); border-radius: 26px 26px 0 0; padding: 18px; transform: translateY(calc((1 - var(--up, 0)) * 105%)); }
+.rsheet h5 { margin: 0 0 10px; font: 400 20px var(--display); }
+.rf2 { display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; margin-top: 6px; border-radius: 12px; background: var(--card); border: 1px solid var(--line); font-size: 12px; }
+.rf2 span { color: var(--muted); }
+.rf2 b { font-weight: 500; opacity: 0; transform: translateX(8px); transition: opacity .4s, transform .5s var(--ease); }
+.rf2.show b { opacity: 1; transform: none; }
+.ondev { position: absolute; top: 46px; left: 50%; translate: -50% 0; font-size: 10.5px; color: #fff; background: rgba(255,255,255,.14); padding: 5px 11px; border-radius: 99px; white-space: nowrap; backdrop-filter: blur(6px); }
+
+/* Mobile: text on top, device below */
+@media (max-width: 820px) {
+  .panel { left: 20px; right: 20px; width: auto; top: 76px; translate: none; }
+  .panel h2 { font-size: clamp(28px, 7.6vw, 40px); }
+  .panel .body { font-size: 15px; margin-top: 10px; }
+  .panel.hero h1 { font-size: clamp(38px, 10.5vw, 56px); margin-top: 10px; }
+  .panel.hero .body { font-size: 16px; }
+  .panel.hero .free-line { margin-top: 12px; }
+  .plist { margin-top: 12px; }
+  .plist li { padding: 6px 0; font-size: 14px; }
+  .plist.plain li span { display: none; }
+  .ask-never { margin-top: 12px; }
+  .ask-never ul { font-size: 16px; }
+  .dnc { display: none; }
+  .panel .hide-m { display: none; }
+  .scroll-cue { display: none; }
+}
+
+/* ============ After the tour ============ */
+[data-reveal] { transition: opacity .8s var(--ease), transform .8s var(--ease); transition-delay: var(--d, 0s); }
+.js [data-reveal]:not(.in) { opacity: 0; transform: translateY(26px); }
+.sec .wrap { padding-block: 110px 40px; }
+.sec h2 { margin-top: 14px; font-size: clamp(34px, 4.6vw, 56px); line-height: 1.06; padding-bottom: .05em; }
+.sec .lede { margin-top: 14px; color: var(--ink-2); font-size: 17px; max-width: 52ch; }
+.rest { margin-top: 44px; display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
+.ri { padding: 20px; border-radius: 20px; background: var(--card); border: 1px solid var(--line); display: grid; gap: 6px; align-content: start; transition: transform .5s var(--ease), box-shadow .5s, opacity .8s var(--ease); min-width: 0; }
+.ri:hover { transform: translateY(-4px); box-shadow: 0 24px 40px -30px var(--shadow); }
+.ri .top { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.ri h3 { font-size: 21px; line-height: 1.2; }
+.ri p { color: var(--muted); font-size: 14.5px; }
+.ri .pill { font-size: 10px; padding: 5px 8px; }
+
+.table-scroll { margin-top: 40px; overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; min-width: 520px; }
+th, td { padding: 13px 16px; text-align: left; border-bottom: 1px solid var(--line); font-size: 15px; }
+thead th { position: sticky; top: 0; background: var(--paper); font: 500 12px var(--body); letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
+thead th.c, td.c { text-align: center; width: 120px; }
+thead th.pro { color: var(--clay); }
+tbody th { font-weight: 400; }
+tr.grp th { padding-top: 30px; font: 400 22px var(--display); border-bottom-color: var(--ink); }
+.ck { width: 22px; height: 22px; display: inline-block; vertical-align: middle; }
+.ck circle { fill: var(--sage-soft); }
+.ck path { fill: none; stroke: var(--sage); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 20; stroke-dashoffset: 0; transition: stroke-dashoffset .6s var(--ease) var(--d, 0s); }
+.js tr:not(.in) .ck path { stroke-dashoffset: 20; }
+td.pro-c .ck circle { fill: color-mix(in srgb, var(--clay) 14%, var(--card)); }
+td.pro-c .ck path { stroke: var(--clay); }
+.dash { color: var(--soft); }
+tbody tr { transition: opacity .6s var(--ease), transform .6s var(--ease); }
+.js tbody tr:not(.in) { opacity: 0; transform: translateY(10px); }
+.price-line { margin-top: 22px; color: var(--muted); font-size: 14px; }
+@media (max-width: 600px) {
+  table { min-width: 0; }
+  th, td { padding: 11px 6px; font-size: 14px; }
+  thead th.c, td.c { width: 58px; }
+  thead th { font-size: 10px; letter-spacing: .1em; }
+  .rest { grid-template-columns: 1fr 1fr; gap: 10px; }
+  .ri { padding: 14px; border-radius: 16px; }
+  .ri .top { flex-direction: column-reverse; align-items: flex-start; gap: 8px; }
+  .ri h3 { font-size: 17px; }
+  .ri p { font-size: 13px; }
+}
+
+.faq-sec .wrap { display: grid; grid-template-columns: .8fr 1.2fr; gap: 56px; align-items: start; }
+.faq-sec .wrap > * { min-width: 0; }
+.faq-h { position: sticky; top: 110px; }
+details { border-bottom: 1px solid var(--line); }
+details:first-child { border-top: 1px solid var(--line); }
+summary { list-style: none; cursor: pointer; padding: 20px 40px 20px 0; position: relative; font: 400 20px/1.3 var(--display); }
+summary::-webkit-details-marker { display: none; }
+summary::after { content: "+"; position: absolute; right: 4px; top: 17px; font: 300 26px var(--body); color: var(--muted); transition: transform .35s var(--ease); }
+details[open] summary::after { transform: rotate(45deg); }
+details p { padding: 0 0 20px; color: var(--ink-2); max-width: 60ch; animation: rise .5s var(--ease) both; }
+@media (max-width: 820px) { .faq-sec .wrap { grid-template-columns: 1fr; gap: 20px; } .faq-h { position: static; } summary { font-size: 18px; } }
+.closing .wrap { padding-block: 90px 100px; display: grid; place-items: center; text-align: center; }
+.close-ring { position: relative; width: min(520px, 92vw); aspect-ratio: 1; display: grid; place-items: center; }
+.close-ring > svg { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
+.close-ring .ring-fill { stroke-dashoffset: calc(540.35 * (1 - var(--e, 1))); transition: none; }
+.close-ring .inner { position: relative; padding: 0 14%; }
+.closing h2 { font-size: clamp(30px, 5vw, 58px); line-height: 1.06; padding-bottom: .05em; }
+.closing p { margin: 14px auto 26px; color: var(--ink-2); font-size: 16px; max-width: 30ch; }
+.store { display: inline-flex; align-items: center; gap: 10px; background: var(--ink); color: var(--paper); text-decoration: none; border-radius: 14px; padding: 12px 22px 12px 17px; font-size: 17px; font-weight: 500; line-height: 1.15; white-space: nowrap; transition: transform .3s var(--ease); }
+.store:hover { transform: translateY(-2px) scale(1.02); }
+.store span { display: grid; text-align: left; }
+.store small { font-size: 11px; font-weight: 400; color: inherit; opacity: .8; }
+footer .wrap { padding-block: 26px 40px; display: flex; gap: 24px; flex-wrap: wrap; justify-content: space-between; border-top: 1px solid var(--line); font-size: 13px; color: var(--muted); }
+footer nav { display: flex; gap: 20px; }
+footer a { color: var(--ink-2); }
+@media (max-width: 600px) { .close-ring .inner { padding: 0 13%; } .closing p { font-size: 14px; } .store { font-size: 15px; padding: 10px 18px 10px 14px; } }
+
+/* Reduced motion: no pinning, each chapter as a plain block with its screen */
+.rm-shot { display: none; }
+html.rm .tour { height: auto !important; }
+html.rm .stage { position: relative; height: auto; overflow: visible; }
+html.rm .device, html.rm .scroll-cue { display: none; }
+html.rm .panels { position: relative; }
+html.rm .panel { position: relative; left: auto; top: auto; translate: none; opacity: 1 !important; transform: none !important; width: auto; max-width: var(--wide); margin: 0 auto; padding: 56px 20px; }
+html.rm .rm-shot { display: block; margin-top: 24px; width: min(300px, 80%); border-radius: 28px; border: 1px solid var(--line); }
+html.rm .rm-shot.wide { width: min(700px, 100%); border-radius: 12px; }
+html.rm *, html.rm *::before, html.rm *::after { animation: none !important; transition: none !important; }
+</style>
 </head>
 <body>
-<main>
-  <p class="eyebrow">Pace</p>
-  <h1>Money, at your own pace.</h1>
-  <p class="lead">Pace turns your monthly budget into one calm number: what you can spend today. Private by design: no account, and nothing is ever sent to us.</p>
-  <p><a href="support.html">Support</a> · <a href="privacy.html">Privacy Policy</a> · <a href="terms.html">Terms of Use</a></p>
-  <footer>© 2026 Marcorios Gad</footer>
+
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="#top" aria-label="Pace, back to top">
+      <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="10" fill="none" stroke="var(--track)" stroke-width="3.5"/><circle id="navring" cx="13" cy="13" r="10" fill="none" stroke="var(--ink)" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="62.83" stroke-dashoffset="56" transform="rotate(-90 13 13)"/></svg>
+      Pace
+    </a>
+    <nav class="nav-links" aria-label="Sections">
+      <a href="#top" data-sec="tour" class="on">Tour</a>
+      <a href="#rest" data-sec="rest">Everything else</a>
+      <a href="#compare" data-sec="compare">Free and Pro</a>
+      <a href="#faq" data-sec="faq">FAQ</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+  <section class="tour" id="tour">
+    <div class="stage">
+      <div class="panels">
+        <!-- 0 Hero -->
+        <div class="panel hero" data-a="-9" data-b="0.3">
+          <p class="eyebrow">Pace · Daily budget for iPhone, Apple Watch and Mac</p>
+          <h1><span class="w" style="--i:0">The</span> <span class="w" style="--i:1">budget</span> <span class="w" style="--i:2">that</span> <span class="w" style="--i:3">doesn't</span> <span class="w" style="--i:4">know</span> <em><span class="w" style="--i:5">your</span> <span class="w" style="--i:6">bank.</span></em></h1>
+          <p class="body">One calm number to spend today. No bank login, no account, and no data collected. You log it, you notice it, you keep it.</p>
+          <p class="free-line">Free, with optional Pace Pro</p>
+        </div>
+        <!-- 1 Privacy -->
+        <div class="panel" data-a="1.6" data-b="3.0">
+          <p class="eyebrow">Private by design</p>
+          <h2>Many budgeting apps start here. Pace doesn't.</h2>
+          <p class="body hide-m">They ask for your bank login and pass it to a data service. Pace never asks for your bank at all.</p>
+          <div class="ask-never">
+            <div><h3>Pace asks for</h3><ul><li>Your paycheck</li><li>Your bills</li><li>What you spend</li></ul></div>
+            <div class="never"><h3>Never asked for</h3><ul><li>Bank login</li><li>Card number</li><li>Email or name</li></ul></div>
+          </div>
+          <p class="dnc"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M12 3l7 3v5.5c0 4.3-3 8-7 9.5-4-1.5-7-5.2-7-9.5V6l7-3z"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M8.8 12.2l2.2 2.2 4.2-4.4"/></svg>Data Not Collected, on the App Store</p>
+        </div>
+        <!-- 2 Setup -->
+        <div class="panel" data-a="3.1" data-b="5.3">
+          <p class="eyebrow">Getting started</p>
+          <h2>Set up in about a minute.</h2>
+          <p class="body hide-m">Four questions. No account, no bank. Pace does the math.</p>
+          <ol class="plist" id="setuplist">
+            <li><span class="n">1</span><b>What you take home</b></li>
+            <li><span class="n">2</span><b>What's already spoken for</b></li>
+            <li><span class="n">3</span><b>How much to save</b></li>
+            <li><span class="n">4</span><b>Roughly what you've spent so far</b></li>
+          </ol>
+        </div>
+        <!-- 3 Today -->
+        <div class="panel" data-a="5.5" data-b="6.6">
+          <div class="row"><p class="eyebrow">Today</p><span class="pill free">Free</span></div>
+          <h2>One calm number.</h2>
+          <p class="body">What you can spend today. Spend less and the rest rolls forward. Go over and the coming days quietly adjust. No spreadsheets, no guilt.</p>
+          <img class="rm-shot" src="img/today.jpg" alt="Pace's Today screen showing $76 left of $95">
+        </div>
+        <!-- 4 Logging -->
+        <div class="panel" data-a="6.7" data-b="7.95">
+          <div class="row"><p class="eyebrow">Logging</p><span class="pill free">Free</span></div>
+          <h2>You notice what you write down.</h2>
+          <ol class="plist" id="loglist">
+            <li><span class="n">·</span><b>The number pad</b></li>
+            <li><span class="n">·</span><b>Control Center and the Action button</b></li>
+            <li><span class="n">·</span><b>Siri: "Log food in Pace"</b></li>
+            <li><span class="n">·</span><b>A Home Screen widget</b></li>
+          </ol>
+          <img class="rm-shot" src="img/log.jpg" alt="Pace's Log expense screen">
+        </div>
+        <!-- Pace Pro: one chapter per feature (data-ch sets its place in the tour) -->
+        <div class="panel" data-ch="0">
+          <div class="row"><span class="pill">Pace Pro</span><p class="eyebrow">Plan ahead</p></div>
+          <h2>See every month before it comes.</h2>
+          <p class="body">The year ahead lays out the next twelve months, with everything that isn't monthly already in it: insurance, trips, gifts, debts paid off.<span class="hide-m"> Try a what-if, like a new job or a higher rent, and watch what it does to your daily number before you commit to it.</span></p>
+          <img class="rm-shot" src="img/plan.jpg" alt="The year ahead, month by month, with a what-if for a new job">
+        </div>
+        <div class="panel" data-ch="1">
+          <div class="row"><span class="pill">Pace Pro</span><p class="eyebrow">Goals</p></div>
+          <h2>Set aside a little for the big things.</h2>
+          <p class="body">Save toward a laptop, car repairs or an emergency fund, a bit each month.<span class="hide-m"> When it's time to buy, pay from the goal. What it covers doesn't touch today's number. Then finish the goal, or keep it going for next time.</span></p>
+          <img class="rm-shot" src="img/goals.jpg" alt="A laptop bought from a goal. Today's number doesn't change, and Pace asks if you're done saving.">
+        </div>
+        <div class="panel" data-ch="2">
+          <div class="row"><span class="pill">Pace Pro</span><p class="eyebrow">Debt payoff</p></div>
+          <h2>A date you can count down to.</h2>
+          <p class="body">Add each debt's balance, rate and monthly payment, then pick snowball (smallest first) or avalanche (highest rate first).<span class="hide-m"> Add a little extra each month and Pace shows your debt-free month. Payments come out of monthly spending, so your daily number already allows for them.</span></p>
+        </div>
+        <div class="panel" data-ch="3">
+          <div class="row"><span class="pill">Pace Pro</span><p class="eyebrow">Trip budgets</p></div>
+          <h2>A number for the trip, in the local currency.</h2>
+          <p class="body">Give a trip its dates and one budget for everything. Save up for it each month, take it from savings, or pay from the month it starts.<span class="hide-m"> The trip gets its own daily number in euros or dollars. Pace saves the exchange rate while you're online. Your everyday number pauses while you're away.</span></p>
+        </div>
+        <div class="panel" data-ch="4">
+          <div class="row"><span class="pill">Pace Pro</span><p class="eyebrow">Payday budgeting</p></div>
+          <h2>Budget the way your money arrives.</h2>
+          <p class="body">Switch from calendar months to payday to payday, and each paycheck covers the days until the next one.<span class="hide-m"> Bills come out of the paycheck they're due in, or spread evenly. Pace marks the tight paychecks before you get to them.</span></p>
+        </div>
+        <div class="panel" data-ch="5">
+          <div class="row"><span class="pill">Pace Pro</span><p class="eyebrow">Spend-first savings</p></div>
+          <h2>Spend a set amount. Save the rest.</h2>
+          <p class="body">Pace normally saves first and gives you what's left to spend.<span class="hide-m"> If you'd rather give yourself a set amount to spend and save whatever's left at the end of the month, flip it around.</span></p>
+        </div>
+        <div class="panel" data-ch="6">
+          <div class="row"><span class="pill">Pace Pro</span><p class="eyebrow">See clearly</p></div>
+          <h2>Your year, at a glance.</h2>
+          <p class="body">Every month's spending, every day under or over pace, and where the money went.<span class="hide-m"> In January, Pace walks you through the year, with a short summary written on your iPhone by Apple Intelligence where it's available.</span></p>
+          <img class="rm-shot" src="img/year.jpg" alt="Pace's Year screen">
+        </div>
+        <div class="panel" data-ch="7">
+          <div class="row"><span class="pill">Pace Pro</span><p class="eyebrow">Monthly review</p></div>
+          <h2>Spot what's drifting.</h2>
+          <p class="body">On the 1st, Pace holds the month up against the three before it.<span class="hide-m"> It points out a category creeping up, weekends against weekdays, a budget you kept, and what you saved.</span></p>
+        </div>
+        <div class="panel" data-ch="8">
+          <div class="row"><span class="pill">Pace Pro</span><p class="eyebrow">Receipt scanning</p></div>
+          <h2>Point, scan, done.</h2>
+          <p class="body">Scan a receipt and Pace fills in the total, store, date and category.<span class="hide-m"> It's read on your iPhone with Apple's Vision, and Apple Intelligence where available. The photo isn't saved or uploaded.</span></p>
+        </div>
+        <!-- 7 Watch -->
+        <div class="panel" data-x="watch">
+          <span class="pill">Pace Pro</span>
+          <h2>On your wrist.</h2>
+          <p class="body">Your number at a glance, complications, and logging even without your iPhone nearby.</p>
+          <img class="rm-shot" src="img/watch.png" alt="Pace on Apple Watch">
+        </div>
+        <!-- 8 Mac -->
+        <div class="panel narrow" data-x="mac">
+          <div class="row"><p class="eyebrow">Pace for Mac</p><span class="pill free">Free</span></div>
+          <h2>And on your Mac.</h2>
+          <p class="body">The same budget on a bigger screen, synced through your own iCloud.<span class="hide-m"> Pro adds your number in the menu bar, Quick Add from any app, cash flow for the weeks ahead, and checking a bank statement against what you logged.</span></p>
+          <img class="rm-shot wide" src="img/mac.jpg" alt="Pace for Mac">
+        </div>
+      </div>
+
+      <div class="device" id="device" aria-hidden="true">
+        <div class="L today" id="todayL">
+          <div class="sb"><span>9:41</span><span>●●● ▮</span></div>
+          <div class="thead"><div><span class="eyebrow">Today</span><b>Wednesday, November 18</b></div><span class="avatar">A</span></div>
+          <p class="flex">$1,215 left of your $1,670 flexible budget</p>
+          <span class="tchip">🔥 23-day streak under pace</span>
+          <div class="entries" id="entries"><span class="lbl"><span>Today</span><span id="spent">$0</span></span></div>
+          <span class="plus">+</span>
+          <div class="tabbar"><span>Today</span><span>Month</span><span>History</span><span>Plan</span></div>
+        </div>
+        <div class="ringL" id="ringL">
+          <svg viewBox="0 0 200 200"><circle class="ring-track" cx="100" cy="100" r="86" fill="none" stroke-width="7"/><circle class="ring-fill" id="ring" cx="100" cy="100" r="86" fill="none" stroke-width="7" stroke-dasharray="540.35" stroke-dashoffset="540.35"/></svg>
+          <div class="ring-read"><span class="eyebrow">Left today</span><span class="num" id="left">$0</span><span class="of">of $95 today</span></div>
+        </div>
+        <div class="scrim" id="scrim"></div>
+        <div class="sheet" id="sheet">
+          <div class="bankf" id="bankf">
+            <div class="lock"><svg width="18" height="18" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="10" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 10V7a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></div>
+            <h3>Connect your bank</h3>
+            <p class="tiny">Sign in through our data partner to continue.</p>
+            <div class="field">Bank username <b>••••••</b></div>
+            <div class="field">Password <b>••••••••</b></div>
+            <div class="field">Card number <b>•••• 4412</b></div>
+            <div class="field">Email address <b>you@…</b></div>
+            <div class="btn">Link account</div>
+            <div class="stamp" id="stamp">Pace never asks</div>
+          </div>
+          <div class="setup" id="setup">
+            <div class="dots" id="dots"><i></i><i></i><i></i><i></i></div>
+            <div class="steps">
+              <div class="step"><span class="eyebrow">Your paycheck</span><h4>What do you take home?</h4><div class="big">$2,400</div><div class="seg"><span>Weekly</span><span class="on">Every two weeks</span><span>Monthly</span></div><p class="sub">That's about $5,200 in an average month.</p></div>
+              <div class="step"><span class="eyebrow">Your bills</span><h4>What's already spoken for?</h4><div class="bills"><div>Rent<b>$1,650</b></div><div>Car insurance<b>$140</b></div><div>Internet<b>$60</b></div><div>Phone<b>$45</b></div></div><p class="sub">$1,895 a month, set aside before your pace.</p></div>
+              <div class="step"><span class="eyebrow">Savings</span><h4>How much should you save?</h4><div class="levels"><div>Gentle<small>10%</small></div><div class="on">Balanced<small>20% · $1,040</small></div><div>Aggressive<small>30%</small></div></div></div>
+              <div class="step"><span class="eyebrow">This month</span><h4>Spent anything so far?</h4><div class="big">$455</div><p class="sub">Roughly is fine. Pace starts from today.</p></div>
+              <div class="step reveal"><span class="eyebrow">Your pace</span><div class="big">$95</div><p class="per">a day</p><p class="sub">Everything else is yours to spend, one day at a time.</p></div>
+            </div>
+            <div class="cont" id="cont">Continue</div>
+          </div>
+        </div>
+        <!-- 0 Year ahead -->
+        <div class="scr" data-scr="0">
+          <div class="sb"><span>9:41</span><span>●●● ▮</span></div>
+          <span class="eyebrow mut">Plan</span>
+          <div class="ttl">Year ahead</div>
+          <div class="card" style="padding:4px 12px" id="yaRows"></div>
+          <div class="whatif"><div><b style="font-weight:500">What if: new job</b><div style="font-size:10px;opacity:.7">+$600 a month from March</div></div><span class="sw"></span></div>
+        </div>
+        <!-- 1 Goals -->
+        <div class="scr" data-scr="1">
+          <div class="sb"><span>9:41</span><span>●●● ▮</span></div>
+          <span class="eyebrow mut">Plan</span>
+          <div class="ttl">Goals</div>
+          <div class="card goals">
+            <div class="goal"><div><b>🛟 Emergency fund</b><small>$150 a month</small></div><span class="amt">$2,350<small>of $5,000</small></span><i style="--p:47%"></i></div>
+            <div class="goal"><div><b>💻 New laptop</b><small id="gSub">$150 a month</small></div><span class="amt"><span id="gBal">$1,740</span><small>of $1,800</small></span><i id="gBar" style="--p:96.7%"></i></div>
+          </div>
+          <div class="gbuy"><div class="card"><div class="homeline"><div><b>Laptop</b><small>Paid from New laptop</small></div><b class="tab">$1,680</b></div><div class="homeline"><span class="mut">Today's number</span><b>Still $95</b></div></div></div>
+          <div class="gask"><div class="q">Are you done saving for New laptop?</div>
+            <div class="card">
+              <div class="opt yes"><i></i><div><b>Yes, finish this goal</b><small>It stops saving. The $60 left stays in your savings.</small></div></div>
+              <div class="opt"><i></i><div><b>No, keep it going</b><small>Saves $150 a month again, up to $1,800. Good for things like car repairs.</small></div></div>
+            </div>
+          </div>
+        </div>
+        <!-- 2 Debt -->
+        <div class="scr" data-scr="2">
+          <div class="sb"><span>9:41</span><span>●●● ▮</span></div>
+          <span class="eyebrow mut">Plan</span>
+          <div class="ttl">Payoff plan</div>
+          <div class="card dfree"><span class="eyebrow mut">Debt-free by</span><div class="date"><span class="cur">Jun 2032</span><span>Jan 2032</span><span>Nov 2031</span></div></div>
+          <div class="segc"><i></i><span>Snowball</span><span>Avalanche</span></div>
+          <div class="extra"><span class="mut">Extra each month</span><b class="tab" id="dExtra" style="font-weight:500">+$100</b></div>
+          <div class="slider"><b></b><i></i></div>
+          <div class="dlist">
+            <div class="drow" data-d="store"><span class="o">1</span><div><b>Store card<span class="nx">Next up</span></b><small>26.9% APR</small></div><span class="amt">$653</span></div>
+            <div class="drow" data-d="visa"><span class="o">2</span><div><b>Visa<span class="nx">Next up</span></b><small>29.9% APR</small></div><span class="amt">$2,602</span></div>
+            <div class="drow" data-d="loan"><span class="o">3</span><div><b>Student loan<span class="nx">Next up</span></b><small>5.5% APR</small></div><span class="amt">$14,459</span></div>
+          </div>
+        </div>
+        <!-- 3 Trip -->
+        <div class="scr" data-scr="3">
+          <div class="sb"><span>9:41</span><span>●●● ▮</span></div>
+          <span class="eyebrow mut">Trip · Day 3 of 6</span>
+          <div class="ttl">Lisbon</div>
+          <div class="mring"><svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="86" fill="none" stroke="var(--track)" stroke-width="12"/><circle class="rf" id="tripRing" cx="100" cy="100" r="86" fill="none" stroke-width="12" stroke-dasharray="540.35" stroke-dashoffset="0"/></svg><div class="rd"><span>Left today</span><b id="tripLeft">€70</b><span>of €70</span></div></div>
+          <div class="card homeline"><span class="mut">At home</span><b>Paused while you're away</b></div>
+          <div class="mini-entries" id="tripEntries">
+            <div class="row2"><div><b>Pastéis de nata</b><small>Food · $4.54</small></div><span class="amt">€4.20</span></div>
+            <div class="row2"><div><b>Tram 28</b><small>Transport · $3.35</small></div><span class="amt">€3.10</span></div>
+            <div class="row2"><div><b>Grilled sardines</b><small>Food · $15.66</small></div><span class="amt">€14.50</span></div>
+          </div>
+          <p class="mut" style="margin-top:10px;font-size:10px;text-align:center">1 € = $1.08 · rate saved Nov 18</p>
+        </div>
+        <!-- 4 Payday -->
+        <div class="scr" data-scr="4">
+          <div class="sb"><span>9:41</span><span>●●● ▮</span></div>
+          <span class="eyebrow mut">Payday to payday</span>
+          <div class="ttl">This paycheck</div>
+          <div class="card" style="text-align:center"><b id="pdDays" style="font:300 40px/1.1 var(--display);display:block">11 days</b><span class="mut">until Friday's payday · $95 a day</span>
+            <div class="strip" id="strip"></div>
+            <div class="strip-l"><span>Fri, Nov 7</span><span>Fri, Nov 21</span></div>
+          </div>
+          <p class="eyebrow mut" style="margin-top:14px">Coming paychecks</p>
+          <div class="pchecks">
+            <div><div><b style="font-weight:500">Fri, Nov 21</b><small>Covers to Dec 4</small></div><b class="tab" style="font-weight:500">$2,400</b></div>
+            <div class="tight" id="tight"><div><b style="font-weight:500">Fri, Dec 5</b><small>Tight: rent and insurance are due</small></div><b class="tab" style="font-weight:500">$2,400</b></div>
+            <div><div><b style="font-weight:500">Fri, Dec 19</b><small>Covers to Jan 1</small></div><b class="tab" style="font-weight:500">$2,400</b></div>
+          </div>
+        </div>
+        <!-- 5 Spend first -->
+        <div class="scr" data-scr="5">
+          <div class="sb"><span>9:41</span><span>●●● ▮</span></div>
+          <span class="eyebrow mut">Settings</span>
+          <div class="ttl">Savings</div>
+          <div class="segc" style="margin-top:0"><i></i><span>Save a set amount</span><span>Spend a set amount</span></div>
+          <div class="bigline"><b><span>Save $1,040</span><span>Spend $1,500</span></b><small>a month</small></div>
+          <div class="bar3"><div class="b1">Bills</div><div class="b2">Spending</div><div class="b3">Saved</div></div>
+          <div class="legend">
+            <div><span>Bills</span><span class="tag"><span>Set</span></span></div>
+            <div><span>Spending</span><span class="tag flip"><span>What's left</span><span>Set</span></span></div>
+            <div><span>Savings</span><span class="tag flip"><span>Set</span><span>What's left</span></span></div>
+          </div>
+          <p class="mut" id="sfNote" style="margin-top:12px;font-size:11px;text-align:center;line-height:1.45">Your daily number comes from what's left to spend.</p>
+        </div>
+        <!-- 6 Year in review -->
+        <div class="scr imgscr" data-scr="6"><img class="pan" src="img/year.jpg" alt=""></div>
+        <!-- 7 Monthly review -->
+        <div class="scr" data-scr="7">
+          <div class="sb"><span>9:41</span><span>●●● ▮</span></div>
+          <span class="eyebrow mut">Check-in</span>
+          <div class="ttl">November, in review</div>
+          <div class="card"><div class="mbars"><div style="--h:62px"><i></i>Aug</div><div style="--h:74px"><i></i>Sep</div><div style="--h:58px"><i></i>Oct</div><div class="cur" style="--h:50px"><i></i>Nov</div></div></div>
+          <div class="tcards" id="tcards">
+            <div class="tcard"><span class="ti">↗</span><span>Dining out has gone up three months in a row.</span></div>
+            <div class="tcard"><span class="ti">☀</span><span>Weekends cost about twice your weekdays.</span></div>
+            <div class="tcard"><span class="ti">✓</span><span>You kept Shopping under its $350.</span></div>
+            <div class="tcard"><span class="ti">◎</span><span>$1,040 went to savings.</span></div>
+          </div>
+        </div>
+        <!-- 8 Receipt -->
+        <div class="scr" data-scr="8" style="padding:0">
+          <div class="cam"></div>
+          <div class="ondev">Read on this iPhone</div>
+          <div class="rcpt">
+            <div class="c"><b>CORNER MARKET</b><br>214 Elm St</div><hr>
+            <div class="r"><span>Bananas</span><span>1.89</span></div>
+            <div class="r"><span>Sourdough</span><span>5.49</span></div>
+            <div class="r"><span>Oat milk</span><span>4.29</span></div>
+            <div class="r"><span>Eggs, dozen</span><span>6.39</span></div>
+            <div class="r"><span>Coffee beans</span><span>5.42</span></div><hr>
+            <div class="r"><b>TOTAL</b><b>23.48</b></div>
+            <div class="c" style="margin-top:6px">11/18/2026 10:42</div>
+          </div>
+          <div class="corners"></div>
+          <div class="scanline"></div>
+          <div class="rsheet">
+            <h5>New expense</h5>
+            <div class="rf2"><span>Amount</span><b>$23.48</b></div>
+            <div class="rf2"><span>Store</span><b>Corner Market</b></div>
+            <div class="rf2"><span>Date</span><b>Today, Nov 18</b></div>
+            <div class="rf2"><span>Category</span><b>🛒 Groceries</b></div>
+          </div>
+        </div>
+        <div class="full" id="shotWatch" style="opacity:0"><img src="img/watch.png" alt=""></div>
+        <div class="full" id="shotMac" style="opacity:0"><img src="img/mac.jpg" alt=""></div>
+        <div class="toast" id="toast">Logged</div>
+      </div>
+      <div class="scroll-cue" id="cue" aria-hidden="true">Scroll<i></i></div>
+    </div>
+  </section>
+
+  <!-- Everything else -->
+  <section class="sec" id="rest">
+    <div class="wrap">
+      <p class="eyebrow" data-reveal>And everything else</p>
+      <h2 data-reveal>The small things that add up.</h2>
+      <div class="rest">
+        <div class="ri" data-reveal><div class="top"><h3>Bills and reminders</h3><span class="pill free">Free</span></div><p>Recurring expenses log themselves, with a nudge before bills are due.</p></div>
+        <div class="ri" data-reveal style="--d:.04s"><div class="top"><h3>Yearly bills</h3><span class="pill free">Free</span></div><p>Add a due date, then save from scratch or split it evenly. Pay it from what's set aside.</p></div>
+        <div class="ri" data-reveal style="--d:.08s"><div class="top"><h3>Leftover and overspend</h3><span class="pill free">Free</span></div><p>Split what's left when the month ends, or choose what covers an overspend.</p></div>
+        <div class="ri" data-reveal style="--d:.04s"><div class="top"><h3>Your own categories</h3><span class="pill free">Free</span></div><p>Name them, rename them, remove the ones you don't use.</p></div>
+        <div class="ri" data-reveal style="--d:.08s"><div class="top"><h3>Rollover</h3><span class="pill free">Free</span></div><p>Spend less today and it carries into tomorrow.</p></div>
+        <div class="ri" data-reveal style="--d:.12s"><div class="top"><h3>Streaks and alerts</h3><span class="pill free">Free</span></div><p>Days under pace add up, with an evening check-in.</p></div>
+        <div class="ri" data-reveal><div class="top"><h3>Split an expense</h3><span class="pill free">Free</span></div><p>Split dinner and keep track of who owes you.</p></div>
+        <div class="ri" data-reveal style="--d:.04s"><div class="top"><h3>Face ID lock</h3><span class="pill free">Free</span></div><p>Quick logging still works and shows no budget data.</p></div>
+        <div class="ri" data-reveal style="--d:.08s"><div class="top"><h3>Private iCloud sync</h3><span class="pill free">Free</span></div><p>Your own iCloud, not our servers. Turn it off anytime.</p></div>
+        <div class="ri" data-reveal style="--d:.12s"><div class="top"><h3>More than one income</h3><span class="pill free">Free</span></div><p>A paycheck and a side job, each with its own amount and schedule.</p></div>
+        <div class="ri" data-reveal><div class="top"><h3>Your own savings amount</h3><span class="pill">Pro</span></div><p>Pick an exact amount to save instead of Gentle, Balanced or Aggressive.</p></div>
+        <div class="ri" data-reveal style="--d:.04s"><div class="top"><h3>Export</h3><span class="pill">Pro</span></div><p>Everything you've logged, in a spreadsheet you keep.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Free vs Pro -->
+  <section class="sec" id="compare">
+    <div class="wrap">
+      <p class="eyebrow" data-reveal>Free and Pro</p>
+      <h2 data-reveal>Free to budget. Pro to look further.</h2>
+      <div class="table-scroll">
+        <table>
+          <thead><tr><th scope="col">Feature</th><th scope="col" class="c">Free</th><th scope="col" class="c pro">Pace Pro</th></tr></thead>
+          <tbody id="tbody"></tbody>
+        </table>
+      </div>
+      <p class="price-line">Pace Pro comes monthly, yearly or as a one-time unlock. One purchase covers iPhone, iPad, Mac and Apple Watch.</p>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="sec faq-sec" id="faq">
+    <div class="wrap">
+      <div class="faq-h" data-reveal>
+        <p class="eyebrow">Questions</p>
+        <h2>Good to know</h2>
+      </div>
+      <div class="faq" data-reveal style="--d:.1s">
+        <details open><summary>Why doesn't Pace connect to my bank?</summary><p>Connecting a bank means giving your login to a third party and keeping a copy of your transactions on someone else's servers. Pace skips all of that. Logging takes a few seconds, and you see every purchase as you log it.</p></details>
+        <details><summary>Where does my data live?</summary><p>On your devices, and in your own private iCloud if you leave sync on. Pace has no servers and no analytics. The developer never sees your budget.</p></details>
+        <details><summary>Do I need Pace Pro to budget?</summary><p>No. Your daily number, logging from anywhere, bills, categories, rollover, streaks, splits and the Mac app are all free. Pro adds planning ahead and looking back.</p></details>
+        <details><summary>What if I lose my phone?</summary><p>With iCloud sync on, your budget comes back when you sign in on a new iPhone. With Pace Pro you can also export everything to a spreadsheet.</p></details>
+        <details><summary>Does Pace work offline?</summary><p>Yes. Everything works without a connection. Trip budgets fetch exchange rates when you're online, and no personal data goes with that request.</p></details>
+        <details><summary>Are my receipt photos saved?</summary><p>No. Pace reads the receipt on your iPhone and keeps only what it filled in. The photo isn't saved or uploaded.</p></details>
+        <details><summary>What does Pace Pro cost?</summary><p>Pace Pro comes monthly, yearly, or as a one-time unlock. One purchase covers iPhone, iPad, Mac and Apple Watch. The App Store shows the price in your currency.</p></details>
+      </div>
+    </div>
+  </section>
+
+  <!-- Closing: the only App Store button -->
+  <section class="closing" id="download">
+    <div class="wrap">
+      <div class="close-ring" data-enter>
+        <svg viewBox="0 0 200 200" aria-hidden="true"><circle class="ring-track" cx="100" cy="100" r="86" fill="none" stroke-width="2.5"/><circle class="ring-fill" cx="100" cy="100" r="86" fill="none" stroke-width="2.5" stroke-dasharray="540.35"/></svg>
+        <div class="inner">
+          <h2>Money, at your own pace.</h2>
+          <p>Free on the App Store. No sign-up, no bank login.</p>
+          <a class="store" href="https://apps.apple.com/app/id6818296933"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M16.4 12.6c0-2.4 2-3.6 2.1-3.7-1.1-1.7-2.9-1.9-3.5-1.9-1.5-.2-2.9.9-3.7.9-.8 0-1.9-.9-3.2-.8-1.6 0-3.1 1-4 2.4-1.7 3-.4 7.4 1.2 9.8.8 1.2 1.8 2.5 3 2.4 1.2 0 1.7-.8 3.1-.8 1.5 0 1.9.8 3.2.8 1.3 0 2.2-1.2 3-2.4.9-1.4 1.3-2.7 1.3-2.8 0 0-2.5-1-2.5-3.9zM14 5.5c.7-.8 1.1-1.9 1-3-1 0-2.1.7-2.8 1.5-.6.7-1.2 1.8-1 2.9 1 .1 2.1-.6 2.8-1.4z"/></svg><span><small>Download on the</small>App Store</span></a>
+        </div>
+      </div>
+    </div>
+  </section>
 </main>
+
+<footer>
+  <div class="wrap">
+    <span>© 2026 Marcorios Gad</span>
+    <nav aria-label="Legal"><a href="support.html">Support</a><a href="privacy.html">Privacy Policy</a><a href="terms.html">Terms of Use</a></nav>
+  </div>
+</footer>
+
+<script>
+(function () {
+  var root = document.documentElement;
+  var RM = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (RM) root.classList.add('rm');
+  root.classList.add('js');
+  var $ = function (id) { return document.getElementById(id); };
+  /* Timeline (in screen heights): intro chapters end at P0, then one chapter of L per Pro feature,
+     then Watch, Mac and the fly-off. */
+  var P0 = 7.95, L = 1.15, NPRO = 9, E = P0 + NPRO * L, U = E + 2.3;
+  var C = 540.35;
+  var clamp = function (v, a, b) { return Math.min(b, Math.max(a, v)); };
+  var lerp = function (a, b, t) { return a + (b - a) * t; };
+  var sm = function (t) { return t * t * (3 - 2 * t); };
+  var seg = function (u, a, b) { return sm(clamp((u - a) / (b - a), 0, 1)); };
+  var fmt = function (v) { return '$' + Math.max(0, Math.round(v)); };
+
+  /* Free vs Pro table */
+  var ROWS = [
+    ['Every day'],
+    ['Your daily number and ring', 1, 1], ['Setup in about a minute, no account', 1, 1],
+    ['Log from the app, Control Center, the Action button, Siri or a widget', 1, 1],
+    ['Monthly and yearly bills with due dates', 1, 1], ['Your own categories and rollover', 1, 1],
+    ['Split what’s left at month end, or choose what covers an overspend', 1, 1], ['More than one income', 1, 1], ['Streaks and streak alerts', 1, 1],
+    ['Split an expense', 1, 1], ['Face ID lock and private iCloud sync', 1, 1], ['Pace for Mac', 1, 1],
+    ['Plan ahead'],
+    ['The year ahead and what-if scenarios', 0, 1], ['Goals you can spend from', 0, 1], ['Debt payoff plan', 0, 1],
+    ['Trip budgets', 0, 1], ['Payday-to-payday budgeting', 0, 1], ['Spend-first savings and your own savings amount', 0, 1],
+    ['See clearly'],
+    ['Year in review', 0, 1], ['Monthly review and trends', 0, 1], ['Receipt scanning', 0, 1], ['Export to a spreadsheet', 0, 1],
+    ['Everywhere'],
+    ['Apple Watch app and complications', 0, 1], ['Mac menu bar and Quick Add', 0, 1], ['Cash flow and reconciling on the Mac', 0, 1]
+  ];
+  var ck = '<svg class="ck" viewBox="0 0 22 22" aria-label="Included"><circle cx="11" cy="11" r="11"/><path d="M6.5 11.5l3 3 6-6.5"/></svg>';
+  $('tbody').innerHTML = ROWS.map(function (r) {
+    if (r.length === 1) return '<tr class="grp"><th colspan="3" scope="rowgroup">' + r[0] + '</th></tr>';
+    return '<tr><th scope="row">' + r[0] + '</th><td class="c">' + (r[1] ? ck : '<span class="dash" aria-label="Not included">–</span>') + '</td><td class="c pro-c" style="--d:.15s">' + ck + '</td></tr>';
+  }).join('');
+
+  /* Elements */
+  var tour = $('tour'), device = $('device'), ringL = $('ringL'), ring = $('ring'), leftEl = $('left');
+  var todayL = $('todayL'), scrim = $('scrim'), sheet = $('sheet'), bankf = $('bankf'), setup = $('setup'), stamp = $('stamp');
+  var fields = Array.prototype.slice.call(document.querySelectorAll('.field'));
+  var steps = Array.prototype.slice.call(document.querySelectorAll('.step'));
+  var dots = Array.prototype.slice.call(document.querySelectorAll('#dots i'));
+  var setupItems = Array.prototype.slice.call(document.querySelectorAll('#setuplist li'));
+  var logItems = Array.prototype.slice.call(document.querySelectorAll('#loglist li'));
+  var shots = { watch: $('shotWatch'), mac: $('shotMac') };
+  var panels = Array.prototype.slice.call(document.querySelectorAll('.panel'));
+  var scrs = Array.prototype.slice.call(document.querySelectorAll('.scr'));
+  /* Give every panel its window on the timeline */
+  panels.forEach(function (p) {
+    if (p.dataset.ch != null) { var s = P0 + (+p.dataset.ch) * L; p.dataset.a = s + .22; p.dataset.b = s + L - .2; }
+    if (p.dataset.x === 'watch') { p.dataset.a = E + .45; p.dataset.b = E + .95; }
+    if (p.dataset.x === 'mac') { p.dataset.a = E + 1.15; p.dataset.b = E + 1.7; }
+  });
+
+  /* Year ahead rows: month, base $/day, with the scenario, and why a month differs */
+  var YA = [['Dec', 88, 88, 'Gifts'], ['Jan', 95, 95], ['Feb', 95, 95], ['Mar', 95, 110], ['Apr', 91, 106, 'Car insurance'], ['May', 95, 110],
+    ['Jun', 95, 110], ['Jul', 72, 87, 'Lisbon trip'], ['Aug', 95, 110], ['Sep', 95, 110], ['Oct', 95, 110], ['Nov', 95, 110]];
+  $('yaRows').innerHTML = YA.map(function (r) {
+    return '<div class="ya-row' + (r[2] !== r[1] ? ' chg' : '') + '" style="--w0:' + (r[1] / 1.2) + '%;--w1:' + (r[2] / 1.2) + '%"><span class="m">' + r[0] +
+      (r[3] ? '<span class="why">' + r[3] + '</span>' : '') + '</span><span class="ya-bar"><i></i></span><span class="v"><b>$' + r[1] + '</b><b>$' + r[2] + '</b></span></div>';
+  }).join('');
+  var strip = $('strip');
+  for (var d = 0; d < 14; d++) { var c = document.createElement('i'); if (d === 0) c.className = 'pd'; strip.appendChild(c); }
+  strip.insertAdjacentHTML('beforeend', '<span class="now"></span>');
+  var stripDays = Array.prototype.slice.call(strip.querySelectorAll('i'));
+
+  /* What each feature screen does with its chapter's progress q (0 to 1) */
+  var DEBT = [
+    { date: 0, extra: '+$100', sx: '33%', av: false, order: ['store', 'visa', 'loan'] },
+    { date: 1, extra: '+$200', sx: '66%', av: false, order: ['store', 'visa', 'loan'] },
+    { date: 2, extra: '+$200', sx: '66%', av: true, order: ['visa', 'store', 'loan'] }
+  ];
+  var TRIP = [0, 4.20, 3.10, 14.50];
+  var SCREEN = [
+    function (el, q) { el.classList.toggle('on', q > .42); },
+    function (el, q) {
+      var bought = q > .3;
+      el.classList.toggle('bought', bought); el.classList.toggle('ask', q > .48); el.classList.toggle('yes', q > .7);
+      $('gBal').textContent = bought ? '$60' : '$1,740';
+      $('gSub').textContent = bought ? 'Paused. Are you done saving for it?' : '$150 a month';
+      $('gBar').style.setProperty('--p', bought ? '3.3%' : '96.7%');
+    },
+    function (el, q) {
+      var st = DEBT[q < .36 ? 0 : q < .64 ? 1 : 2];
+      el.classList.toggle('av', st.av);
+      el.querySelectorAll('.date span').forEach(function (s, i) { s.classList.toggle('cur', i === st.date); });
+      $('dExtra').textContent = st.extra; el.style.setProperty('--sx', st.sx);
+      el.querySelectorAll('.drow').forEach(function (r) {
+        var i = st.order.indexOf(r.dataset.d); r.style.top = (i * 58) + 'px';
+        r.classList.toggle('first', i === 0); r.querySelector('.o').textContent = i + 1;
+      });
+    },
+    function (el, q) {
+      var n = q < .25 ? 0 : q < .5 ? 1 : q < .72 ? 2 : 3, left = 70;
+      el.querySelectorAll('.row2').forEach(function (r, i) { r.classList.toggle('show', i < n); });
+      for (var i = 1; i <= n; i++) left -= TRIP[i];
+      $('tripLeft').textContent = '€' + Math.round(left);
+      $('tripRing').style.strokeDashoffset = String(C * (1 - left / 70));
+    },
+    function (el, q) {
+      var day = Math.min(13, 3 + Math.floor(q * 10));
+      stripDays.forEach(function (c, i) { c.classList.toggle('past', i > 0 && i < day); });
+      el.style.setProperty('--nx', ((day + .5) / 14 * 100) + '%');
+      $('pdDays').textContent = (14 - day) + (14 - day === 1 ? ' day' : ' days');
+      $('tight').classList.toggle('flag', q > .55);
+    },
+    function (el, q) {
+      var sf = q > .4; el.classList.toggle('sf', sf); el.classList.toggle('av', sf);
+      $('sfNote').textContent = sf ? 'Your daily number comes from the $1,500. Whatever’s left at month end is saved.' : 'Your daily number comes from what’s left after savings.';
+    },
+    function (el, q) { el.querySelector('img').style.transform = 'translateY(' + (-q * 70) + 'px)'; },
+    function (el, q) { el.querySelectorAll('.tcard').forEach(function (c, i) { c.classList.toggle('show', q > .12 + i * .18); }); },
+    function (el, q) {
+      el.style.setProperty('--sy', clamp(q / .4, 0, 1).toFixed(3));
+      el.style.setProperty('--so', (1 - seg(q, .4, .48)).toFixed(3));
+      el.style.setProperty('--up', seg(q, .42, .55).toFixed(3));
+      el.querySelectorAll('.rf2').forEach(function (f, i) { f.classList.toggle('show', q > .52 + i * .08); });
+    }
+  ];
+  var toast = $('toast'), cont = $('cont'), cue = $('cue');
+
+  /* Ring value */
+  var shown = 0, target = 0;
+  function setLeft(v) {
+    if (v === target) return;
+    var from = shown; target = v;
+    ring.style.strokeDashoffset = String(C * (1 - v / 95));
+    if (RM) { shown = v; leftEl.textContent = fmt(v); return; }
+    var t0 = performance.now();
+    (function step(t) {
+      if (target !== v) return;
+      var p = Math.min(1, (t - t0) / 800), e = 1 - Math.pow(1 - p, 3);
+      shown = from + (v - from) * e; leftEl.textContent = fmt(shown);
+      if (p < 1) requestAnimationFrame(step);
+    })(t0);
+  }
+
+  /* Logging entries */
+  var ENTRIES = [
+    { e: '☕', what: 'Coffee', how: 'Number pad', amt: 5.75 },
+    { e: '🛒', what: 'Groceries', how: 'Control Center', amt: 12.30 },
+    { e: '🥗', what: 'Lunch', how: 'Siri', amt: 13.40 },
+    { e: '🚌', what: 'Bus', how: 'Widget', amt: 2.75 }
+  ];
+  var entriesEl = $('entries'), spentEl = $('spent');
+  var rows = ENTRIES.map(function (x) {
+    var d = document.createElement('div'); d.className = 'entry';
+    d.innerHTML = '<span class="e">' + x.e + '</span><div><b>' + x.what + '</b><small>' + x.how + '</small></div><span class="amt">$' + x.amt.toFixed(2) + '</span>';
+    entriesEl.insertBefore(d, entriesEl.children[1] || null);
+    return d;
+  });
+  var logN = -1, toastT;
+  function setLog(n) {
+    if (n === logN) return;
+    var spent = 0;
+    rows.forEach(function (r, i) { var on = i < n; r.classList.toggle('show', on); if (on) spent += ENTRIES[i].amt; });
+    logItems.forEach(function (li, i) { li.classList.toggle('on', i === n - 1); });
+    spentEl.textContent = '$' + spent.toFixed(2);
+    if (n > logN && n > 0 && !RM) {
+      toast.textContent = 'Logged from ' + ENTRIES[n - 1].how;
+      toast.classList.add('show'); clearTimeout(toastT);
+      toastT = setTimeout(function () { toast.classList.remove('show'); }, 1300);
+    }
+    logN = n;
+    return 95 - spent;
+  }
+
+  var stepN = -1;
+  function setStep(n) {
+    if (n === stepN) return; stepN = n;
+    steps.forEach(function (s, i) { s.classList.toggle('on', i === n); s.classList.toggle('past', i < n); });
+    dots.forEach(function (d, i) { d.classList.toggle('on', i <= n); });
+    setupItems.forEach(function (li, i) { li.classList.toggle('on', i === n || n === 4); });
+    cont.textContent = n === 4 ? 'Start using Pace' : 'Continue';
+  }
+
+  /* Layout */
+  var vw = innerWidth, vh = innerHeight, mobile = vw <= 820;
+  function size() {
+    vw = innerWidth; vh = innerHeight; mobile = vw <= 820;
+    tour.style.height = RM ? '' : ((U + 1) * vh) + 'px';
+  }
+
+  /* Reveals */
+  if ('IntersectionObserver' in window && !RM) {
+    var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }); }, { rootMargin: '0px 0px -10% 0px' });
+    document.querySelectorAll('[data-reveal], tbody tr').forEach(function (el) { io.observe(el); });
+  } else { document.querySelectorAll('[data-reveal], tbody tr').forEach(function (el) { el.classList.add('in'); }); }
+
+  var navring = $('navring'), links = document.querySelectorAll('.nav-links a');
+  function frame() {
+    ticking = false;
+    var sp = clamp(scrollY / (root.scrollHeight - vh), 0, 1);
+    navring.style.strokeDashoffset = String(62.83 * (1 - Math.max(.1, sp)));
+    var cur = 'tour';
+    ['rest', 'compare', 'faq'].forEach(function (id) { if ($(id).getBoundingClientRect().top < vh * .5) cur = id; });
+    links.forEach(function (a) { a.classList.toggle('on', a.dataset.sec === cur); });
+    document.querySelectorAll('[data-enter]').forEach(function (el) {
+      var r = el.getBoundingClientRect();
+      el.style.setProperty('--e', RM ? 1 : clamp((vh - r.top) / (vh * .8), 0, 1).toFixed(3));
+    });
+    if (RM) return;
+
+    var u = clamp((scrollY - tour.offsetTop) / vh, 0, U);
+    cue.style.opacity = String(1 - seg(u, 0, .25));
+
+    /* Device shape */
+    var m = seg(u, .75, 1.45), wv = seg(u, E + .15, E + .65), mv = seg(u, E + .85, E + 1.35), fly = seg(u, E + 1.75, E + 2.25);
+    var w = lerp(lerp(lerp(380, 300, m), 190, wv), 640, mv);
+    var h = lerp(lerp(lerp(380, 620, m), 232, wv), 404, mv);
+    var r = lerp(lerp(lerp(190, 46, m), 54, wv), 14, mv);
+    var cx, cy, s, avail = vh - Math.max(0, tour.getBoundingClientRect().top);
+    if (mobile) {
+      var top = 76 + lerp(.44, .36, m) * vh;
+      cx = vw / 2; cy = top + (avail - top) / 2;
+      s = Math.min(1, (vw * .84) / w, ((avail - top) * .92) / h);
+    } else {
+      cx = Math.max(vw * .7, vw - 360); cy = Math.min(vh * .5 + 28, avail / 2 + 14);
+      var macW = Math.min(640, vw * .56);
+      s = Math.min(1, lerp(vw * .42, macW, mv) / w, (vh * .78) / h);
+      if (mv > 0) cx = lerp(cx, vw - macW / 2 - 32, mv);
+    }
+    device.style.width = w + 'px'; device.style.height = h + 'px'; device.style.borderRadius = r + 'px';
+    device.style.setProperty('--m', m.toFixed(3));
+    device.style.setProperty('--blk', (wv * (1 - mv)).toFixed(3));
+    var flyY = fly * vh * 1.2;
+    device.style.transform = 'translate(' + (cx - w / 2) + 'px,' + (cy - h / 2 - flyY) + 'px) rotate(' + (-16 * fly) + 'deg) scale(' + (s * (1 - .35 * fly)) + ')';
+    device.style.opacity = String(1 - fly);
+
+    /* Ring inside */
+    var k = lerp(1, .5, m);
+    ringL.style.transform = 'translate(' + ((w - 380 * k) / 2) + 'px,' + lerp(0, 86, m) + 'px) scale(' + k + ')';
+    var phoneOn = 1 - seg(u, 7.95, 8.2);
+    ringL.style.opacity = String(phoneOn);
+    todayL.style.left = ((w - 300) / 2) + 'px';
+    todayL.style.opacity = String(seg(u, 1.05, 1.45) * phoneOn);
+
+    /* Sheet: bank form, then setup */
+    var up = seg(u, 1.45, 1.8), full = seg(u, 3.0, 3.3), down = seg(u, 5.15, 5.5);
+    sheet.style.left = ((w - 300) / 2) + 'px'; sheet.style.width = '300px';
+    sheet.style.top = (620 - up * 400 - full * 220 + down * 640) + 'px';
+    sheet.style.borderRadius = lerp(30, 46, full) + 'px ' + lerp(30, 46, full) + 'px 0 0';
+    scrim.style.opacity = String(up * (1 - full) * .35);
+    fields.forEach(function (f, i) { f.classList.toggle('x', u > 2.0 + i * .15); });
+    stamp.classList.toggle('on', u > 2.62 && u < 3.1);
+    bankf.style.opacity = String(1 - seg(u, 3.0, 3.2));
+    setup.style.opacity = String(seg(u, 3.12, 3.35));
+    setStep(u < 3.55 ? 0 : u < 4.0 ? 1 : u < 4.45 ? 2 : u < 4.9 ? 3 : 4);
+
+    /* Ring number */
+    var n = u < 6.95 ? 0 : u < 7.25 ? 1 : u < 7.55 ? 2 : u < 7.8 ? 3 : 4;
+    setLog(n);
+    if (u > 7.9 || u < 6.8) toast.classList.remove('show');
+    var rem = 95; for (var i = 0; i < n; i++) rem -= ENTRIES[i].amt;
+    setLeft(rem);
+
+    /* Screens */
+    scrs.forEach(function (el) {
+      var k = +el.dataset.scr, s = P0 + k * L, e = s + L;
+      var op = seg(u, s - .05, s + .2) * (1 - seg(u, e - .05, e + .2));
+      el.style.left = ((w - 300) / 2) + 'px';
+      el.style.opacity = String(op);
+      el.style.visibility = op > 0 ? 'visible' : 'hidden';
+      if (op > 0) SCREEN[k](el, clamp((u - s) / L, 0, 1));
+    });
+    shots.watch.style.opacity = String(seg(u, E + .3, E + .6) * (1 - seg(u, E + .95, E + 1.2)));
+    shots.mac.style.opacity = String(seg(u, E + 1.0, E + 1.3));
+
+    /* Text panels */
+    panels.forEach(function (p) {
+      var a = parseFloat(p.dataset.a), b = parseFloat(p.dataset.b);
+      var inn = a < 0 ? 1 : seg(u, a - .25, a), out = seg(u, b, b + .3);
+      var op = inn * (1 - out);
+      p.style.opacity = String(op);
+      p.style.transform = 'translateY(' + ((1 - inn) * 36 - out * 36) + 'px)';
+      p.classList.toggle('live', op > .5);
+    });
+  }
+  var ticking = false;
+  function onScroll() { if (!ticking) { ticking = true; requestAnimationFrame(frame); } }
+  addEventListener('scroll', onScroll, { passive: true });
+  var lastW = innerWidth;
+  addEventListener('resize', function () { if (innerWidth !== lastW || !mobile) { lastW = innerWidth; size(); } else { vh = innerHeight; } onScroll(); });
+  size(); frame();
+  setTimeout(function () { setLeft(95); }, RM ? 0 : 300);
+  if (RM) { setLog(4); }
+
+})();
+</script>
 </body>
 </html>
